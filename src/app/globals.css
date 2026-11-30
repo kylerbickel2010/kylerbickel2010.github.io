@@ -302,7 +302,10 @@
    bg-*, …) still wins, as Tailwind intends. */
 @layer components {
   /* A card that leans toward the cursor. Tilt.tsx sets --rx/--ry (lean),
-     --sx/--sy (cursor offset, −0.5…0.5), --gx/--gy (sheen position) and --hover. */
+     --sx/--sy (cursor offset, −0.5…0.5), --gx/--gy (sheen position) and --hover.
+     The 3D parts (lean, lifted layers, sheen) apply only with a mouse or trackpad:
+     touch screens have no cursor to lean toward, and flat cards spare a phone
+     dozens of 3D layers on the first load. */
   .tilt {
     --rx: 0deg;
     --ry: 0deg;
@@ -311,28 +314,32 @@
     --gx: 50%;
     --gy: 30%;
     --hover: 0;
-    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(calc(var(--hover) * 12px));
-    transform-style: preserve-3d;
-    transition: transform 0.7s var(--ease-luxe);
-  }
-  .tilt[data-tilting] {
-    transition-duration: 0.15s;
   }
   .tilt:focus-within {
     --hover: 1;
   }
-  /* Parts of a tilting card that float above it. Every element between
-     .tilt and the layer needs preserve-3d (and no overflow clipping). */
-  .tilt .lift,
-  .tilt .lift-lg {
-    transform: translateZ(calc(var(--hover) * 22px));
-    transition: transform 0.7s var(--ease-luxe);
-  }
-  .tilt .lift-lg {
-    transform: translateZ(calc(var(--hover) * 40px));
-  }
   .preserve-3d {
     transform-style: preserve-3d;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tilt {
+      transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(calc(var(--hover) * 12px));
+      transform-style: preserve-3d;
+      transition: transform 0.7s var(--ease-luxe);
+    }
+    .tilt[data-tilting] {
+      transition-duration: 0.15s;
+    }
+    /* Parts of a tilting card that float above it. Every element between
+       .tilt and the layer needs preserve-3d (and no overflow clipping). */
+    .tilt .lift,
+    .tilt .lift-lg {
+      transform: translateZ(calc(var(--hover) * 22px));
+      transition: transform 0.7s var(--ease-luxe);
+    }
+    .tilt .lift-lg {
+      transform: translateZ(calc(var(--hover) * 40px));
+    }
   }
   /* The framed picture: a shadow that slides opposite the lean, and an image
      that shifts against it, so it reads as set back behind the frame. */
@@ -343,23 +350,32 @@
     transition: box-shadow 0.7s var(--ease-luxe);
   }
   .tilt .tilt-media {
-    transform: translate3d(calc(var(--sx) * -14px), calc(var(--sy) * -14px), 0) scale(calc(1.06 + var(--hover) * 0.03));
+    transform: scale(calc(1.06 + var(--hover) * 0.03));
     transition: transform 0.7s var(--ease-luxe);
   }
-  .tilt[data-tilting] .tilt-media {
-    transition-duration: 0.2s;
-  }
-  /* The sheen of light that follows the cursor across a card. */
+  /* The sheen of light that follows the cursor across a card (blended, so mouse only). */
   .glare {
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: inherit;
-    background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 58%);
-    mix-blend-mode: soft-light;
-    opacity: var(--hover);
-    transition: opacity 0.6s var(--ease-luxe);
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tilt .tilt-media {
+      transform: translate3d(calc(var(--sx) * -14px), calc(var(--sy) * -14px), 0) scale(calc(1.06 + var(--hover) * 0.03));
+    }
+    .tilt[data-tilting] .tilt-media {
+      transition-duration: 0.2s;
+    }
+    .glare {
+      display: block;
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 58%);
+      mix-blend-mode: soft-light;
+      opacity: var(--hover);
+      transition: opacity 0.6s var(--ease-luxe);
+    }
   }
 
   /* Buttons as physical keys: a face, an edge below it, a lift on hover and a
@@ -573,11 +589,14 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  /* The idle drift runs forever, so it is kept to desktops: a phone stays still and cool. */
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .float {
       animation: float 7s ease-in-out infinite;
       animation-delay: var(--float-delay, 0s);
     }
+  }
+  @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .depth-in {
         animation: depth-in linear both;

@@ -215,12 +215,14 @@ export function ScrollRoomStory() {
               {/* The room card in 3D: it swivels with the story as you scroll (.story-stage), floats while
                   you read, leans toward the cursor, and the estimate hangs in front of it in depth. */}
               <div className="story-stage relative mx-auto" style={{ width: "min(100%, calc((100svh - 13rem) * 4 / 3))" }}>
-                {/* Warm light behind the card that grows as the evening lamps come on. */}
+                {/* Warm light behind the card that grows as the evening lamps come on. The gradient is
+                    soft on its own: a blur filter over an area this size is costly to paint on phones. */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute -inset-[12%] rounded-full blur-3xl"
+                  className="pointer-events-none absolute -inset-[12%] rounded-full"
                   style={{
-                    background: "radial-gradient(closest-side, color-mix(in srgb, var(--color-oat) 45%, transparent), transparent)",
+                    background:
+                      "radial-gradient(closest-side, color-mix(in srgb, var(--color-oat) 45%, transparent), color-mix(in srgb, var(--color-oat) 14%, transparent) 55%, transparent)",
                     opacity: "calc(0.2 + var(--story, 0) * 0.8)",
                     transform: "translateZ(-120px)",
                   }}

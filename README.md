@@ -59,7 +59,7 @@ Every part of the site is treated as a physical object in 3D space, while text, 
 - **3D entrances**: content rises out of depth as it scrolls in (the shared `Reveal`), large images fold up as they enter (CSS scroll-driven), dialogs swing up, hero lines flip upright.
 - **Materials**: a frosted-glass header and panels, raised icon tiles and info panels, recessed form fields, a floating quote ornament, and a footer wordmark that lies back in perspective.
 
-Touch screens get the same depth without the cursor effects; reduced motion turns off the movement (no tilt, drift or float) and keeps the look.
+Touch screens keep the depth that comes from scrolling and touching (3D entrances, the turning story card, folding images, buttons and pills that press in) and skip the cursor effects and the idle float: flat cards spare a phone dozens of 3D layers on its first load. Reduced motion turns off the movement (no tilt, drift or float) and keeps the look.
 
 ## Performance & quality
 

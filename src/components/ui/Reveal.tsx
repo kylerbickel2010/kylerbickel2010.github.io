@@ -44,11 +44,13 @@ export function Reveal({ children, className, as: Tag = "div", delay = 0, stagge
 
     const targets = stagger ? Array.from(el.querySelectorAll<HTMLElement>("[data-reveal]")) : [el];
     if (!targets.length) return;
+    // While waiting (hidden), a plain 2D offset: a 3D pose on every waiting element would give
+    // each its own compositor layer during page load, which phones pay for. The 3D starting
+    // pose is set just before the rise, below.
     for (const target of targets) {
       target.style.opacity = "0";
       target.style.visibility = "hidden";
-      target.style.transformOrigin = "50% 100%";
-      target.style.transform = `perspective(1200px) translate3d(0, ${y}px, -${DEPTH}px) rotateX(${TIP}deg)`;
+      target.style.transform = `translateY(${y}px)`;
     }
 
     let cancelled = false;
