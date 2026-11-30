@@ -1,18 +1,31 @@
+import { Armchair, LayoutTemplate, ReceiptText } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HeroPoster } from "./HeroPoster";
 import { HeroStage } from "./HeroStage";
 import { HERO_CONTROLS_SLOT } from "./constants";
+import { furniture } from "@/lib/data/furniture";
+import { TEMPLATES } from "@/lib/studio/templates";
 
 const lines = ["Your Space.", "Your Style.", "Your Dream."];
 
+/** What the site actually offers, counted from the catalogue and the studio's templates. */
+const facts = [
+  { Icon: Armchair, figure: String(furniture.length), label: "pieces to choose from" },
+  { Icon: LayoutTemplate, figure: String(TEMPLATES.length), label: "ready-made rooms" },
+  { Icon: ReceiptText, figure: "Live", label: "pricing as you design" },
+];
+
 /**
  * Full-screen hero. Text is server-rendered and animates with pure CSS so it
- * paints before any JavaScript; the 3D room loads behind it.
+ * paints before any JavaScript; the 3D room loads behind it. In 3D: the
+ * headline lines flip upright, "Your Dream." catches a sweep of light, the
+ * headline leans with the cursor, and scrolling away pushes into the room
+ * while the copy recedes (see the hero rules in globals.css).
  */
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-linen">
+    <section aria-labelledby="hero-title" className="hero-scope relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-linen">
       <HeroStage poster={<HeroPoster />} />
 
       {/* Legibility scrims (desktop: left wash; mobile: top + bottom) */}
@@ -29,20 +42,23 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[42%] bg-[linear-gradient(0deg,rgb(250_247_242/0.95)_0%,rgb(250_247_242/0.75)_60%,rgb(250_247_242/0)_100%)] md:hidden"
       />
 
-      <Container className="pointer-events-none relative z-10 flex h-full flex-col justify-between pb-[calc(env(safe-area-inset-bottom)+1.75rem)] pt-24 md:justify-center md:pb-0 md:pt-20">
+      <Container className="hero-copy pointer-events-none relative z-10 flex h-full flex-col justify-between pb-[calc(env(safe-area-inset-bottom)+1.75rem)] pt-24 md:justify-center md:pb-0 md:pt-20">
         <div>
           <p data-depth="14" className="eyebrow mb-5 flex animate-settle items-center gap-3 text-walnut md:mb-7">
-            <span aria-hidden className="h-px w-8 bg-current opacity-60" />
+            <span aria-hidden className="relative flex size-2">
+              <span className="absolute inset-0 animate-pulse-ring rounded-full bg-oak" />
+              <span className="relative size-2 rounded-full bg-oak" />
+            </span>
             Interior design, in real time
           </p>
-          <h1 id="hero-title" data-depth="7" className="font-display text-[3.25rem] leading-[0.94] tracking-[-0.02em] text-ink sm:text-display-xl">
+          <h1 id="hero-title" data-depth="7" className="hero-tilt font-display text-[3.25rem] leading-[0.94] tracking-[-0.02em] text-ink sm:text-display-xl">
             {lines.map((line, i) => (
               <span key={line} className="block overflow-hidden pb-[0.06em]">
                 <span
                   className={`block animate-rise ${i === 2 ? "italic text-walnut" : ""}`}
                   style={{ animationDelay: `${120 + i * 110}ms` }}
                 >
-                  {line}
+                  {i === 2 ? <span className="text-sheen">{line}</span> : line}
                 </span>
               </span>
             ))}
@@ -57,7 +73,7 @@ export function Hero() {
             you go — then hand it to our designers to make it real.
           </p>
           <div className="pointer-events-auto mt-6 flex flex-wrap gap-3 md:mt-9">
-            <Button href="/studio" arrow className="flex-1 px-5 sm:h-14 sm:flex-none sm:px-8 sm:text-body">
+            <Button href="/studio" arrow className="btn-shine flex-1 px-5 sm:h-14 sm:flex-none sm:px-8 sm:text-body">
               Explore 3D Studio
             </Button>
             <Button
@@ -68,12 +84,24 @@ export function Hero() {
               View projects
             </Button>
           </div>
+          <ul className="mt-8 hidden flex-wrap gap-x-6 gap-y-3 md:flex md:w-max">
+            {facts.map(({ Icon, figure, label }) => (
+              <li key={label} className="flex items-center gap-2.5 text-note text-stone">
+                <span aria-hidden className="icon-tile size-8 shrink-0 text-oak">
+                  <Icon strokeWidth={1.6} className="size-4" />
+                </span>
+                <span>
+                  <span className="font-semibold text-ink">{figure}</span> {label}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </Container>
 
       <div
         aria-hidden
-        className="pointer-events-none absolute bottom-10 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex"
+        className="pointer-events-none absolute bottom-10 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-3 min-[1680px]:flex"
       >
         <span className="eyebrow text-tiny text-stone">Scroll</span>
         <span className="relative h-12 w-px overflow-hidden bg-ink/15">

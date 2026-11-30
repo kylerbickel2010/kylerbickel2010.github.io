@@ -11,6 +11,8 @@ import { canTilt } from "@/components/ui/Tilt";
  * stopped once settled; the rules in globals.css move the layers. Touching
  * only <html> means a pointer move during page load can never collide with
  * React hydrating a section. Pointer devices only, never with reduced motion.
+ * The first move also sets `data-pointer` on <html>, for effects that should
+ * only exist once someone is actually using a mouse (the hero headline's lean).
  * Depth values need a matching `[data-depth="N"]` rule in globals.css.
  */
 export function PointerParallax() {
@@ -32,6 +34,7 @@ export function PointerParallax() {
       frame = settled ? 0 : requestAnimationFrame(tick);
     };
     const move = (event: PointerEvent) => {
+      if (!("pointer" in root.dataset)) root.dataset.pointer = "";
       targetX = (event.clientX / window.innerWidth) * 2 - 1;
       targetY = (event.clientY / window.innerHeight) * 2 - 1;
       if (!frame) frame = requestAnimationFrame(tick);
@@ -42,6 +45,7 @@ export function PointerParallax() {
       window.removeEventListener("pointermove", move);
       root.style.removeProperty("--mx");
       root.style.removeProperty("--my");
+      delete root.dataset.pointer;
     };
   }, []);
 

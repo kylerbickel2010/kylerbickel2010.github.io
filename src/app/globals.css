@@ -24,6 +24,7 @@
   --color-stone: #736961; /* darkened from #7a7067 for WCAG AA on linen */
   --color-ink: #1d1915;
   --color-charcoal: #26211c;
+  --color-gleam: #e3c39b; /* the warm light that sweeps across the hero's "Your Dream." */
   /* Colour: status */
   --color-error: #8c3b2a;
   --color-error-deep: #6e2e21;
@@ -177,6 +178,38 @@
     80%,
     100% {
       transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+  /* A band of light crossing text (background-clip: text). */
+  @keyframes sheen {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+  /* …and across a button face. */
+  @keyframes shine {
+    0% {
+      transform: translateX(-110%);
+    }
+    40%,
+    100% {
+      transform: translateX(110%);
+    }
+  }
+  /* Hero, scroll-driven: the stage pushes into the room and lags behind the page… */
+  @keyframes hero-push {
+    to {
+      transform: translateY(26%) scale(1.14);
+    }
+  }
+  /* …while the copy lifts away and fades. */
+  @keyframes hero-recede {
+    to {
+      transform: translateY(-12vh) scale(0.94);
       opacity: 0;
     }
   }
@@ -596,6 +629,79 @@
       animation-delay: var(--float-delay, 0s);
     }
   }
+  /* ── Hero ── */
+  /* "Your Dream." catches one slow sweep of warm light after the lines rise. */
+  .text-sheen {
+    background-image: linear-gradient(100deg, var(--color-walnut) 42%, var(--color-gleam) 50%, var(--color-walnut) 58%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* Room for the italic overhang, which background-clip would otherwise cut. */
+    padding-right: 0.14em;
+    margin-right: -0.14em;
+  }
+  /* A light sweep across a button face, a few times after load and again on hover. */
+  .btn-shine {
+    /* clip, not hidden: hidden would make it a scroll container, which lets a flex button shrink below its label. */
+    overflow: clip;
+    isolation: isolate;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.24) 50%, transparent 70%);
+    transform: translateX(-110%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .text-sheen {
+      animation: sheen 2.4s cubic-bezier(0.45, 0, 0.3, 1) 1.3s both;
+    }
+    .btn-shine::after {
+      animation: shine 4.2s var(--ease-luxe) 2s 3;
+    }
+    @media (hover: hover) {
+      .btn-shine:hover::after {
+        animation: shine 1.4s var(--ease-luxe);
+      }
+    }
+    /* Scrolling away from the hero pushes the camera into the room: the stage (poster, live
+       canvas and hotspots together) grows and lags behind the page. Compositor-only. The
+       timeline is the hero section's (named, --hero): the section clips its content, which
+       makes it a scroll container, so view() on anything inside it would never move. */
+    @supports (animation-timeline: view()) {
+      .hero-scope {
+        view-timeline-name: --hero;
+      }
+      .hero-stage {
+        animation: hero-push linear both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+  /* With a mouse: the copy lifts away as you scroll, and once the pointer moves (PointerParallax
+     sets data-pointer), the headline leans toward it like a page in 3D. Neither runs on a
+     phone's first load, where the copy is the largest paint. */
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    @supports (animation-timeline: view()) {
+      .hero-copy {
+        animation: hero-recede linear both;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 75%;
+      }
+    }
+    html[data-pointer] .hero-tilt {
+      transform: perspective(1400px) rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -5deg));
+      transform-origin: 0% 50%;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .depth-in {

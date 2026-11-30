@@ -1,7 +1,10 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Moon, Sun } from "lucide-react";
 import type { HeroLightMode, Swatch } from "@/types";
+import { Button } from "@/components/ui/Button";
+import { formatPrice } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 
 interface HeroControlsProps {
@@ -11,6 +14,8 @@ interface HeroControlsProps {
   mode: HeroLightMode;
   onMode: (mode: HeroLightMode) => void;
   layout: "panel" | "compact";
+  /** The room's catalogue total and where to customise it (panel only). `count` starts the count-up. */
+  room?: { total: number; pieces: number; href: string; count: boolean };
   className?: string;
 }
 
@@ -19,8 +24,38 @@ const modes: { id: HeroLightMode; label: string; Icon: typeof Sun }[] = [
   { id: "evening", label: "Evening", Icon: Moon },
 ];
 
+/** Counts up to a price once `run` turns on (instantly with reduced motion). Screen readers get the final figure. */
+function PriceCountUp({ value, run }: { value: number; run: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!run || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.textContent = formatPrice(value);
+      return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / 1600, 1);
+      el.textContent = formatPrice(Math.round(value * (1 - (1 - progress) ** 4)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, run]);
+
+  return (
+    <>
+      <span ref={ref} aria-hidden className="tabular-nums" />
+      <span className="sr-only">{formatPrice(value)}</span>
+    </>
+  );
+}
+
 /** Fabric + lighting controls that drive the live hero scene. */
-export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout, className }: HeroControlsProps) {
+export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout, room, className }: HeroControlsProps) {
   const swatchGroup = (
     <div role="radiogroup" aria-label="Sofa fabric" className="flex items-center gap-2">
       {swatches.map((swatch, index) => {
@@ -92,7 +127,8 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
   }
 
   return (
-    <div className={cn("glass w-[300px] rounded-card border border-white/60 p-5", className)}>
+    <div className={cn("glass relative w-[300px] rounded-card border border-white/60 p-5", className)}>
+      <span aria-hidden className="glare" />
       <div className="flex items-center justify-between">
         <p className="eyebrow text-stone">Live preview</p>
         <span className="flex items-center gap-2 text-caption font-medium text-stone">
@@ -113,6 +149,20 @@ export function HeroControls({ swatches, fabric, onFabric, mode, onMode, layout,
         <p className="text-ui font-semibold text-ink">Lighting</p>
         {modeGroup}
       </div>
+      {room && (
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="eyebrow text-stone">Everything you see</p>
+          <div className="mt-2 flex items-baseline justify-between gap-4">
+            <p className="font-display text-figure leading-none text-ink">
+              <PriceCountUp value={room.total} run={room.count} />
+            </p>
+            <p className="text-caption text-stone">{room.pieces} pieces from the collection</p>
+          </div>
+          <Button href={room.href} size="sm" arrow className="btn-shine relative z-[3] mt-4 w-full">
+            Make this room yours
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

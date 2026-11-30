@@ -8,8 +8,9 @@ import type { HotspotAnchor, HotspotRegistry } from "@/three/controls/HotspotPro
 import { getFurniture } from "@/lib/data/furniture";
 import { detectRenderTier, prefersReducedMotion, type RenderTier } from "@/lib/utils/webgl";
 import { cn } from "@/lib/utils/cn";
+import { Tilt } from "@/components/ui/Tilt";
 import { HeroControls } from "./HeroControls";
-import { HERO_CONTROLS_SLOT } from "./constants";
+import { HERO_CONTROLS_SLOT, HERO_PIECE_IDS, HERO_TEMPLATE_HREF } from "./constants";
 import { Hotspot } from "./Hotspot";
 
 // three.js and the scene only load in the browser, once the visitor engages with the page.
@@ -17,6 +18,8 @@ const HeroScene = dynamic(() => import("@/three/scenes/HeroScene"), { ssr: false
 
 const sofa = getFurniture("sorrento-sofa");
 const SWATCHES = (sofa?.colors ?? []).slice(0, 4);
+/** Catalogue price of everything in the hero room. */
+const HERO_TOTAL = HERO_PIECE_IDS.reduce((sum, id) => sum + (getFurniture(id)?.price ?? 0), 0);
 
 const ANCHORS: HotspotAnchor[] = [
   { id: "sorrento-sofa", position: [0.95, 0.98, -2.2] },
@@ -33,7 +36,9 @@ interface StageState {
 
 /**
  * Client half of the hero: the poster still, the live R3F canvas on top of
- * it, product hotspots, and the fabric/lighting controls.
+ * it, product hotspots, and the fabric/lighting controls with the room's
+ * price. The whole stage pushes into the room as the page scrolls away
+ * (`.hero-stage` in globals.css), with or without WebGL.
  */
 export function HeroStage({ poster }: { poster: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -83,7 +88,7 @@ export function HeroStage({ poster }: { poster: ReactNode }) {
   const live = stage !== null && stage.tier !== "none";
 
   return (
-    <div ref={root} className="absolute inset-0">
+    <div ref={root} className="hero-stage absolute inset-0">
       {poster}
 
       <div
@@ -98,6 +103,7 @@ export function HeroStage({ poster }: { poster: ReactNode }) {
             mode={mode}
             tier={stage.tier === "high" ? "high" : "low"}
             parallax={!stage.reducedMotion}
+            drift={!stage.reducedMotion && stage.tier === "high"}
             active={active}
             hotspots={hotspots}
             onReady={onReady}
@@ -126,18 +132,25 @@ export function HeroStage({ poster }: { poster: ReactNode }) {
       )}
 
       {live && (
-        <HeroControls
-          layout="panel"
-          swatches={SWATCHES}
-          fabric={fabric}
-          onFabric={setFabric}
-          mode={mode}
-          onMode={setMode}
+        <div
           className={cn(
             "absolute bottom-10 right-10 z-20 hidden transition-[opacity,translate] duration-700 ease-luxe lg:block",
             ready ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
           )}
-        />
+        >
+          {/* A glass panel that leans toward the cursor. */}
+          <Tilt max={5} className="rounded-card">
+            <HeroControls
+              layout="panel"
+              swatches={SWATCHES}
+              fabric={fabric}
+              onFabric={setFabric}
+              mode={mode}
+              onMode={setMode}
+              room={{ total: HERO_TOTAL, pieces: HERO_PIECE_IDS.length, href: HERO_TEMPLATE_HREF, count: ready }}
+            />
+          </Tilt>
+        </div>
       )}
 
       {/* Small screens: the compact controls render into a slot reserved in the hero copy. */}

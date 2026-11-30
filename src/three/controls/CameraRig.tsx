@@ -31,16 +31,22 @@ interface CameraRigProps {
   intro?: boolean;
   /** Follow the pointer with a gentle parallax. */
   parallax?: boolean;
+  /**
+   * A slow, continuous orbit, so the room feels alive while nobody touches it.
+   * It fades in from zero, so the first frames match a still poster exactly.
+   * Renders every frame while on, so only for capable devices.
+   */
+  drift?: boolean;
   /** Fixed framing; defaults to one chosen from the viewport aspect. */
   framing?: Framing;
 }
 
 /**
  * Drives the hero camera: picks a framing for the viewport, plays a short
- * dolly-in, and adds pointer parallax. Requests frames only while moving,
- * so it works with frameloop="demand".
+ * dolly-in, adds pointer parallax and, optionally, a slow drift. Requests
+ * frames only while moving, so it works with frameloop="demand".
  */
-export function CameraRig({ intro = true, parallax = true, framing: fixed }: CameraRigProps) {
+export function CameraRig({ intro = true, parallax = true, drift = false, framing: fixed }: CameraRigProps) {
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -53,6 +59,7 @@ export function CameraRig({ intro = true, parallax = true, framing: fixed }: Cam
   const lookAt = useRef(new THREE.Vector3());
   const goal = useRef(new THREE.Vector3());
   const started = useRef(false);
+  const elapsed = useRef(0);
 
   // Snap (or start the intro) whenever the framing changes.
   useEffect(() => {
@@ -82,12 +89,24 @@ export function CameraRig({ intro = true, parallax = true, framing: fixed }: Cam
   }, [parallax, invalidate]);
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
     const [px, py, pz] = framing.position;
-    goal.current.set(px + pointer.current.x * 0.32, py - pointer.current.y * 0.14, pz);
-    const k = 1 - Math.exp(-2.2 * Math.min(delta, 0.1));
+    let dx = 0;
+    let dy = 0;
+    let dz = 0;
+    if (drift) {
+      // A slow sideways orbit (about 30 s a cycle) with a gentle rise and fall, faded in over 4 s.
+      const t = (elapsed.current += dt);
+      const fade = THREE.MathUtils.smoothstep(t, 0, 4);
+      dx = Math.sin(t * 0.21) * 0.3 * fade;
+      dy = Math.sin(t * 0.34) * 0.07 * fade;
+      dz = (1 - Math.cos(t * 0.21)) * -0.14 * fade;
+    }
+    goal.current.set(px + pointer.current.x * 0.32 + dx, py - pointer.current.y * 0.14 + dy, pz + dz);
+    const k = 1 - Math.exp(-2.2 * dt);
     camera.position.lerp(goal.current, k);
     camera.lookAt(lookAt.current);
-    if (camera.position.distanceToSquared(goal.current) > 1e-7) invalidate();
+    if (drift || camera.position.distanceToSquared(goal.current) > 1e-7) invalidate();
   });
 
   return null;

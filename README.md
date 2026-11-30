@@ -52,6 +52,7 @@ Catalogue thumbnails are rendered from the 3D models: open `/dev/product/<modelI
 
 Every part of the site is treated as a physical object in 3D space, while text, links and buttons stay real HTML (readable, focusable, indexable):
 
+- **The hero**: the live room drifts in a slow orbit and follows the cursor; the headline lines flip upright, "Your Dream." catches a sweep of warm light, and the headline leans toward the cursor like a page. Scrolling away pushes into the room (the stage grows and lags behind the page) while the copy lifts away. The glass Live preview panel tilts with the cursor and counts up the price of everything in the room ($9,290: eight catalogue pieces), with **Make this room yours** opening the matching studio template.
 - **Live 3D products**: catalogue cards show the actual 3D furniture models, which turn toward the cursor, lift on hover and swing in when first seen. One shared, transparent WebGL canvas (`three/shelf/ShelfCanvas`) draws every visible model into its own card (per-card viewport and scissor), so a grid of 3D products costs one WebGL context and draws only while something moves. The studio render shows until the model is ready (same camera, so the swap is seamless) and stays without WebGL.
 - **Tilting cards** (`Tilt`): room, collection, portfolio, project, team, template and info cards lean toward the cursor, catch a moving sheen of light, cast a shadow opposite the lean, and lift their titles off the surface; their images sit deeper than the frame.
 - **Physical buttons and pills**: buttons have an edge, lift on hover and press down on click; filter tabs and choices press in when selected.
@@ -109,7 +110,7 @@ Fonts are self-hosted (`src/app/fonts`, SIL Open Font License), so the build nev
 - **Live 3D hero.** A procedural living room (no model downloads): oak floor, limewash walls, steel-framed window with real sunlight through the opening, a Sorrento sofa, bouclé lounge chair, travertine table, floor lamp, olive tree, rug and framed art.
   - The sofa fabric and the day/evening lighting are real scene controls, eased in the render loop with no React re-renders.
   - Product hotspots are projected from 3D onto normal DOM elements, so they keep router context and stay accessible.
-  - It renders on demand only (`frameloop="demand"`), pauses off-screen, loads three.js once you move, touch or type, and falls back to a still poster when WebGL isn't available.
+  - It renders on demand (`frameloop="demand"`) plus, on capable GPUs, a slow camera drift; it pauses off-screen, loads three.js once you move, touch or type, and falls back to a still poster when WebGL isn't available.
 - **Homepage**: navigation with mobile menu, hero, room categories, how it works (now the scroll-built 3D room), featured furniture carousel, portfolio, before/after slider, testimonials, consultation CTA, footer.
 - **Design system** tokens in `src/app/globals.css` (colours, type scale, easing, shadows).
 
