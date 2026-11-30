@@ -44,5 +44,3 @@ next-env.d.ts
 # raw PNG captures from /dev/render — regenerate them, then run scripts/process-renders.mjs
 /assets-src/renders/
 
-# netlify
-.netlify

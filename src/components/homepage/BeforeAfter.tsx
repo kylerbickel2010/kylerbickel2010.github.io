@@ -21,15 +21,16 @@ const total = placed.reduce((sum, item) => sum + item.price, 0);
 
 export function BeforeAfter() {
   return (
-    <section aria-labelledby="transform-title" className="bg-linen py-section md:py-section-lg">
+    <section aria-labelledby="transform-title" className="bg-charcoal py-section text-ivory md:py-section-lg">
       {/* Phones: heading → slider → list. Desktop: heading and list on the left, slider spanning both rows. */}
       <Container className="grid gap-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-10">
         <Reveal className="lg:col-span-4">
           <SectionHeading
+            tone="light"
             eyebrow="Before / After"
             title={
               <span id="transform-title">
-                Same room. <em className="text-walnut">A different story.</em>
+                Same room. <em className="text-oat">A different story.</em>
               </span>
             }
             description="Both images are rendered by the DreamRoom engine from the same camera — an empty shell, then the same room after one studio session. Drag to compare."
@@ -46,20 +47,20 @@ export function BeforeAfter() {
         </Reveal>
         <div className="lg:col-span-4">
           <Reveal>
-            <p data-depth="10" className="eyebrow text-stone">What went in</p>
-            <ul className="mt-4 divide-y divide-ink/10 border-y border-ink/10 text-body-sm">
+            <p data-depth="10" className="eyebrow text-ivory/60">What went in</p>
+            <ul className="mt-4 divide-y divide-ivory/10 border-y border-ivory/10 text-body-sm">
               {placed.map((item) => (
                 <li key={item.id} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <span className="text-ink">{item.name}</span>
-                  <span className="tabular-nums text-stone">{formatPrice(item.price)}</span>
+                  <span className="text-ivory">{item.name}</span>
+                  <span className="tabular-nums text-ivory/60">{formatPrice(item.price)}</span>
                 </li>
               ))}
             </ul>
             <p className="mt-4 flex items-baseline justify-between text-body">
-              <span className="font-semibold text-ink">Furniture &amp; decor</span>
-              <span className="font-display text-3xl tabular-nums text-ink">{formatPrice(total)}</span>
+              <span className="font-semibold text-ivory">Furniture &amp; decor</span>
+              <span className="font-display text-3xl tabular-nums text-ivory">{formatPrice(total)}</span>
             </p>
-            <p className="mt-1 text-xs text-stone">Finishes: oak plank floor, limewash walls, sheer linen curtains.</p>
+            <p className="mt-1 text-xs text-ivory/60">Finishes: oak plank floor, limewash walls, sheer linen curtains.</p>
           </Reveal>
         </div>
       </Container>

@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 /**
  * GitHub Pages build (`GITHUB_PAGES=true npm run build`): a static export in
  * `out/`, served from https://<user>.github.io/<repo>/ — so every URL gets the
- * repository name as its base path. The normal build (Netlify, `next start`)
- * is unchanged.
+ * repository name as its base path. The normal build (`next start`) is
+ * unchanged.
  */
 const pages = process.env.GITHUB_PAGES === "true";
 const basePath = pages ? (process.env.PAGES_BASE_PATH ?? "/DreamRoom-3D") : "";
