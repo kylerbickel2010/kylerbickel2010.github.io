@@ -46,7 +46,7 @@ export function Hero() {
         <div>
           <p data-depth="14" className="eyebrow mb-5 flex animate-settle items-center gap-3 text-walnut md:mb-7">
             <span aria-hidden className="relative flex size-2">
-              <span className="absolute inset-0 animate-pulse-ring rounded-full bg-oak" />
+              <span className="absolute inset-0 rounded-full bg-oak pointer-fine:animate-pulse-ring" />
               <span className="relative size-2 rounded-full bg-oak" />
             </span>
             Interior design, in real time
