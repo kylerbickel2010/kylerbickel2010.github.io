@@ -40,7 +40,7 @@ export interface HeroSceneProps {
   tier?: "low" | "high";
   /** Gentle pointer parallax. Off for reduced motion and stills. */
   parallax?: boolean;
-  /** A slow idle orbit of the camera (renders continuously while on screen). */
+  /** A slow idle orbit of the camera (renders continuously while on screen; 30 fps on the low tier). */
   drift?: boolean;
   /** Dolly in from a wider shot on mount (off when a matching poster is shown underneath). */
   intro?: boolean;
@@ -86,7 +86,7 @@ export default function HeroScene({
       <MoodProvider initialEvening={mode === "evening" ? 1 : 0}>
         <ResumeOnActive active={active} />
         <LightingRig mode={mode} finish={finish} shadowMapSize={tier === "high" ? 2048 : 1024} />
-        <CameraRig intro={intro} parallax={parallax} drift={drift} framing={framing} />
+        <CameraRig intro={intro} parallax={parallax} drift={drift} driftFps={tier === "low" ? 30 : 0} framing={framing} />
         <RoomShell finish={finish} />
 
         {styled ? (

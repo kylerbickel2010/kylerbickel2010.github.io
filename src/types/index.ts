@@ -1,4 +1,4 @@
-/* Shared domain types for DreamRoom 3D. */
+/* Shared domain types for DreamRoom. */
 
 export type RoomType = "living" | "bedroom" | "kitchen" | "office";
 

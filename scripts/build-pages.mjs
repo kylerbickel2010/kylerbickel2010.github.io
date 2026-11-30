@@ -11,8 +11,8 @@ const OUT = join(process.cwd(), "out");
 const env = {
   ...process.env,
   GITHUB_PAGES: "true",
-  PAGES_BASE_PATH: process.env.PAGES_BASE_PATH ?? "/DreamRoom-3D",
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sayan30082000.github.io/DreamRoom-3D",
+  PAGES_BASE_PATH: process.env.PAGES_BASE_PATH ?? "/DreamRoom",
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sayan30082000.github.io/DreamRoom",
 };
 
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");

@@ -7,7 +7,7 @@ import type { NextConfig } from "next";
  * unchanged.
  */
 const pages = process.env.GITHUB_PAGES === "true";
-const basePath = pages ? (process.env.PAGES_BASE_PATH ?? "/DreamRoom-3D") : "";
+const basePath = pages ? (process.env.PAGES_BASE_PATH ?? "/DreamRoom") : "";
 
 const nextConfig: NextConfig = {
   // Partial prerendering (part of Cache Components) needs a server, so the

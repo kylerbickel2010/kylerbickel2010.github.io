@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} — ${site.tagline}`,
     description: site.description,
-    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "A living room rendered in DreamRoom 3D" }],
+    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "A living room rendered in DreamRoom" }],
   },
 };
 

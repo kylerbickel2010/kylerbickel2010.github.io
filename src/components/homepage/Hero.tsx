@@ -43,7 +43,7 @@ export function Hero() {
       />
 
       <Container className="hero-copy pointer-events-none relative z-10 flex h-full flex-col justify-between pb-[calc(env(safe-area-inset-bottom)+1.75rem)] pt-24 md:justify-center md:pb-0 md:pt-20">
-        <div>
+        <div className="hero-headline">
           <p data-depth="14" className="eyebrow mb-5 flex animate-settle items-center gap-3 text-walnut md:mb-7">
             <span aria-hidden className="relative flex size-2">
               <span className="absolute inset-0 rounded-full bg-oak pointer-fine:animate-pulse-ring" />

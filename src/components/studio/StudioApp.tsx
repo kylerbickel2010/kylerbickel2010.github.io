@@ -133,7 +133,7 @@ function PreviewOverlay() {
         <kbd className="ml-1 hidden rounded border border-line px-1.5 text-tiny text-stone sm:inline">Esc</kbd>
       </button>
       <div className="pointer-events-none absolute bottom-6 left-6 z-20 max-w-[80vw] md:bottom-10 md:left-10">
-        <p className="eyebrow text-walnut">DreamRoom 3D · Preview</p>
+        <p className="eyebrow text-walnut">DreamRoom · Preview</p>
         <p className="mt-2 font-display text-4xl leading-none text-ink md:text-6xl">{projectName}</p>
         <p className="mt-2 text-sm tabular-nums text-stone">
           {roomSummary(room)}

@@ -103,7 +103,7 @@ export function HeroStage({ poster }: { poster: ReactNode }) {
             mode={mode}
             tier={stage.tier === "high" ? "high" : "low"}
             parallax={!stage.reducedMotion}
-            drift={!stage.reducedMotion && stage.tier === "high"}
+            drift={!stage.reducedMotion}
             active={active}
             hotspots={hotspots}
             onReady={onReady}

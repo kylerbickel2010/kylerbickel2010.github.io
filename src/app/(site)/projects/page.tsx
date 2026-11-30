@@ -7,7 +7,7 @@ import { StudioTransformations } from "@/components/projects/StudioTransformatio
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Living rooms, bedrooms, kitchens and offices designed with DreamRoom 3D — and before/after renders from the studio.",
+  description: "Living rooms, bedrooms, kitchens and offices designed with DreamRoom — and before/after renders from the studio.",
 };
 
 export default function ProjectsPage() {

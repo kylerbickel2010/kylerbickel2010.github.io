@@ -62,7 +62,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 py-8 text-ui text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {2026} DreamRoom 3D. Portfolio demonstration build.</p>
+          <p>© {2026} DreamRoom. Portfolio demonstration build.</p>
           <a href="#main" className="link-underline self-start pb-0.5 hover:text-ivory sm:self-auto">
             Back to top ↑
           </a>

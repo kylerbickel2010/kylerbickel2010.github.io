@@ -2,7 +2,7 @@
 @import "lenis/dist/lenis.css";
 
 /* ─────────────────────────────────────────────────────────────
-   DreamRoom 3D — design tokens
+   DreamRoom — design tokens
    Warm gallery palette: ivory paper, oak, linen, quiet bronze.
    Every colour, text size and layout measure in the components
    comes from a name here (Tailwind turns each into utilities:
@@ -198,6 +198,13 @@
     40%,
     100% {
       transform: translateX(110%);
+    }
+  }
+  /* Touch screens: the headline tips back in 3D as the page scrolls away. */
+  @keyframes hero-tip {
+    to {
+      transform: perspective(900px) translateY(-5vh) rotateX(34deg);
+      opacity: 0;
     }
   }
   /* Hero, scroll-driven: the stage pushes into the room and lags behind the page… */
@@ -660,14 +667,28 @@
         animation-timeline: --hero;
         animation-range: exit 0% exit 100%;
       }
+      /* Touch screens (the copy as a whole lifts away only with a mouse): the eyebrow and
+         headline tip back out of the page. Not the paragraph, the phone's largest paint. */
+      @media not all and (hover: hover) and (pointer: fine) {
+        .hero-headline {
+          transform-origin: 50% 100%;
+          animation: hero-tip linear both;
+          animation-timeline: --hero;
+          animation-range: exit 0% exit 55%;
+        }
+      }
+    }
+    /* Once the cursor moves, or on a touch screen the phone tilts (PointerParallax sets
+       data-pointer), the headline leans toward it like a page in 3D. */
+    html[data-pointer] .hero-tilt {
+      transform: perspective(1400px) rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -5deg));
+      transform-origin: 0% 50%;
     }
   }
   /* With a mouse only, and none of it on a phone's first load (where the copy is the largest
      paint and every animated frame costs): "Your Dream." catches one slow sweep of warm light
      after the lines rise (a background-position animation, repainted on the main thread), the
-     buttons catch a light sweep a few times and on hover, the copy lifts away as you scroll, and
-     once the pointer moves (PointerParallax sets data-pointer) the headline leans toward it
-     like a page in 3D. */
+     buttons catch a light sweep a few times and on hover, and the copy lifts away as you scroll. */
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .text-sheen {
       background-image: linear-gradient(100deg, var(--color-walnut) 42%, var(--color-gleam) 50%, var(--color-walnut) 58%);
@@ -693,10 +714,6 @@
         animation-timeline: --hero;
         animation-range: exit 0% exit 75%;
       }
-    }
-    html[data-pointer] .hero-tilt {
-      transform: perspective(1400px) rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -5deg));
-      transform-origin: 0% 50%;
     }
   }
 

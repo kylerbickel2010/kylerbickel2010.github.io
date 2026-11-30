@@ -45,7 +45,7 @@ export function Testimonials() {
             <SectionHeading
               eyebrow="Client stories"
               title={<span id="stories-title">Heard in the rooms we designed.</span>}
-              description="Sample stories for now: DreamRoom 3D is a demo studio, so these clients are made up. Real reviews will replace them as they come in."
+              description="Sample stories for now: DreamRoom is a demo studio, so these clients are made up. Real reviews will replace them as they come in."
             />
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Button

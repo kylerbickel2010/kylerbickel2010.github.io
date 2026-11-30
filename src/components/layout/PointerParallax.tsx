@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { canTilt } from "@/components/ui/Tilt";
+import { isTouchScreen, onDeviceTilt } from "@/lib/motion/deviceTilt";
+import { prefersReducedMotion } from "@/lib/motion/gsap";
 
 /**
  * Page-wide cursor parallax: every element with `data-depth="N"` drifts up to
@@ -10,14 +12,19 @@ import { canTilt } from "@/components/ui/Tilt";
  * CSS variables on <html> (--mx, --my, −1…1), eased toward the cursor and
  * stopped once settled; the rules in globals.css move the layers. Touching
  * only <html> means a pointer move during page load can never collide with
- * React hydrating a section. Pointer devices only, never with reduced motion.
- * The first move also sets `data-pointer` on <html>, for effects that should
- * only exist once someone is actually using a mouse (the hero headline's lean).
+ * React hydrating a section. Never with reduced motion.
+ * On touch screens the layers follow the tilt of the device instead, from the
+ * first touch on (nothing listens during page load).
+ * The first move or tilt also sets `data-pointer` on <html>, for effects that
+ * should only exist once someone is actually steering them (the hero
+ * headline's lean).
  * Depth values need a matching `[data-depth="N"]` rule in globals.css.
  */
 export function PointerParallax() {
   useEffect(() => {
-    if (!canTilt()) return;
+    const mouse = canTilt();
+    const touch = !mouse && isTouchScreen() && !prefersReducedMotion();
+    if (!mouse && !touch) return;
     const root = document.documentElement;
     let frame = 0;
     let targetX = 0;
@@ -33,16 +40,27 @@ export function PointerParallax() {
       const settled = Math.abs(targetX - x) + Math.abs(targetY - y) < 0.001;
       frame = settled ? 0 : requestAnimationFrame(tick);
     };
-    const move = (event: PointerEvent) => {
+    const steer = (nextX: number, nextY: number) => {
+      // Ignore sensor jitter: every update restyles the page (the variables live on <html>).
+      if (touch && Math.abs(nextX - targetX) + Math.abs(nextY - targetY) < 0.04) return;
       if (!("pointer" in root.dataset)) root.dataset.pointer = "";
-      targetX = (event.clientX / window.innerWidth) * 2 - 1;
-      targetY = (event.clientY / window.innerHeight) * 2 - 1;
+      targetX = nextX;
+      targetY = nextY;
       if (!frame) frame = requestAnimationFrame(tick);
     };
-    window.addEventListener("pointermove", move, { passive: true });
+    const move = (event: PointerEvent) => steer((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
+    let stopTilt = () => {};
+    const firstTouch = () => {
+      window.removeEventListener("touchstart", firstTouch);
+      stopTilt = onDeviceTilt(steer);
+    };
+    if (mouse) window.addEventListener("pointermove", move, { passive: true });
+    else window.addEventListener("touchstart", firstTouch, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("touchstart", firstTouch);
+      stopTilt();
       root.style.removeProperty("--mx");
       root.style.removeProperty("--my");
       delete root.dataset.pointer;

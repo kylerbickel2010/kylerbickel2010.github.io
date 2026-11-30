@@ -6,7 +6,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 
 const root = join(process.cwd(), "out");
-const base = process.env.PAGES_BASE_PATH ?? "/DreamRoom-3D";
+const base = process.env.PAGES_BASE_PATH ?? "/DreamRoom";
 const port = Number(process.env.PORT ?? 3212);
 
 const TYPES = {

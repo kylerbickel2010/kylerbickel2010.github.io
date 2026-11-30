@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/furniture/[id]">)
     description: item.description,
     alternates: { canonical: `/furniture/${item.id}` },
     openGraph: {
-      title: `${item.name} — DreamRoom 3D`,
+      title: `${item.name} — DreamRoom`,
       description: item.description,
       images: [{ url: productRender(item.modelId), width: 640, height: 640 }],
     },

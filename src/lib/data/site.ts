@@ -5,7 +5,7 @@ import type { NavLink } from "@/types";
  * this portfolio build — replace them before using the site commercially.
  */
 export const site = {
-  name: "DreamRoom 3D",
+  name: "DreamRoom",
   wordmark: "DREAMROOM",
   tagline: "Design Your Space. Experience Your Dream.",
   description:

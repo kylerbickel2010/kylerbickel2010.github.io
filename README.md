@@ -1,10 +1,10 @@
-# DreamRoom 3D
+# DreamRoom
 
 **Design Your Space. Experience Your Dream.**
 
 A premium interior design platform: explore rooms in real-time 3D, customise furniture, finishes and lighting, watch the budget update live, and request a quotation.
 
-**Live site:** https://sayan30082000.github.io/DreamRoom-3D/
+**Live site:** https://sayan30082000.github.io/DreamRoom/
 
 > Portfolio build. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full architecture, design system, 8-phase roadmap and a log of every phase.
 
@@ -52,7 +52,7 @@ Catalogue thumbnails are rendered from the 3D models: open `/dev/product/<modelI
 
 Every part of the site is treated as a physical object in 3D space, while text, links and buttons stay real HTML (readable, focusable, indexable):
 
-- **The hero**: the live room drifts in a slow orbit and follows the cursor; the headline lines flip upright, "Your Dream." catches a sweep of warm light, and the headline leans toward the cursor like a page. Scrolling away pushes into the room (the stage grows and lags behind the page) while the copy lifts away. The glass Live preview panel tilts with the cursor and counts up the price of everything in the room ($9,290: eight catalogue pieces), with **Make this room yours** opening the matching studio template.
+- **The hero**: the live room drifts in a slow orbit and follows the cursor; the headline lines flip upright, "Your Dream." catches a sweep of warm light, and the headline leans toward the cursor like a page. Scrolling away pushes into the room (the stage grows and lags behind the page) while the copy lifts away. The glass Live preview panel tilts with the cursor and counts up the price of everything in the room ($9,290: eight catalogue pieces), with **Make this room yours** opening the matching studio template. On phones and tablets, once you touch the page the room drifts the same way and tilting the device looks around it (where the browser reports orientation without a permission prompt, e.g. Chrome on Android), the headline and other depth layers lean with the tilt, and scrolling tips the headline back out of the page.
 - **Live 3D products**: catalogue cards show the actual 3D furniture models, which turn toward the cursor, lift on hover and swing in when first seen. One shared, transparent WebGL canvas (`three/shelf/ShelfCanvas`) draws every visible model into its own card (per-card viewport and scissor), so a grid of 3D products costs one WebGL context and draws only while something moves. The studio render shows until the model is ready (same camera, so the swap is seamless) and stays without WebGL.
 - **Tilting cards** (`Tilt`): room, collection, portfolio, project, team, template and info cards lean toward the cursor, catch a moving sheen of light, cast a shadow opposite the lean, and lift their titles off the surface; their images sit deeper than the frame.
 - **Physical buttons and pills**: buttons have an edge, lift on hover and press down on click; filter tabs and choices press in when selected.
@@ -60,7 +60,7 @@ Every part of the site is treated as a physical object in 3D space, while text, 
 - **3D entrances**: content rises out of depth as it scrolls in (the shared `Reveal`), large images fold up as they enter (CSS scroll-driven), dialogs swing up, hero lines flip upright.
 - **Materials**: a frosted-glass header and panels, raised icon tiles and info panels, recessed form fields, a floating quote ornament, and a footer wordmark that lies back in perspective.
 
-Touch screens keep the depth that comes from scrolling and touching (3D entrances, the turning story card, folding images, buttons and pills that press in) and skip the cursor effects and the idle float: flat cards spare a phone dozens of 3D layers on its first load. Reduced motion turns off the movement (no tilt, drift or float) and keeps the look.
+Touch screens keep the depth that comes from scrolling, touching and tilting (3D entrances, the turning story card, folding images, buttons and pills that press in, the hero room and depth layers following the device's tilt) and skip the cursor-only effects, the idle float and the light sweeps: flat cards and no repainting animations keep a phone's first load light. Reduced motion turns off the movement (no tilt, drift or float) and keeps the look.
 
 ## Performance & quality
 
@@ -87,16 +87,16 @@ npm run build      # production build (type-checks too)
 npm run lint
 npm run check:templates   # validates the studio's starting layouts
 npm run build:pages       # static GitHub Pages build into out/
-npm run preview:pages     # serves out/ like GitHub Pages: http://localhost:3212/DreamRoom-3D/
+npm run preview:pages     # serves out/ like GitHub Pages: http://localhost:3212/DreamRoom/
 ```
 
 ## Live on GitHub Pages
 
-Every push to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml): it builds a static export (`npm run build:pages`) and publishes it to the `gh-pages` branch, which GitHub Pages serves at https://sayan30082000.github.io/DreamRoom-3D/.
+Every push to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml): it builds a static export (`npm run build:pages`) and publishes it to the `gh-pages` branch, which GitHub Pages serves at https://sayan30082000.github.io/DreamRoom/.
 
 The static build differs from the normal one only where a static host needs it (see `next.config.ts`):
 
-- every URL sits under `/DreamRoom-3D/`, and pages are `folder/index.html` (`trailingSlash`);
+- every URL sits under `/DreamRoom/` (the repository name), and pages are `folder/index.html` (`trailingSlash`);
 - Cache Components / partial prerendering are off, since they need a server; every page is prerendered whole instead;
 - `next/image` uses `src/lib/utils/imageLoader.ts`: Unsplash photos are resized by Unsplash's CDN, and the site's own images are served as they are;
 - `robots.txt`, `sitemap.xml` and the `/dev` render rigs (`page.dev.tsx`) are left out.

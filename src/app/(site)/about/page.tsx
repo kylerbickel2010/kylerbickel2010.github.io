@@ -16,7 +16,7 @@ import { Tilt } from "@/components/ui/Tilt";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "The studio, the people and the philosophy behind DreamRoom 3D.",
+  description: "The studio, the people and the philosophy behind DreamRoom.",
 };
 
 const principles = [

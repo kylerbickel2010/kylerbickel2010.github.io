@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
+import { isTouchScreen, onDeviceTilt } from "@/lib/motion/deviceTilt";
 
 export interface Framing {
   position: [number, number, number];
@@ -29,7 +30,7 @@ export function framingFor(aspect: number): Framing {
 interface CameraRigProps {
   /** Ease in from a wider position on mount. */
   intro?: boolean;
-  /** Follow the pointer with a gentle parallax. */
+  /** Follow the pointer (on touch screens: the tilt of the device) with a gentle parallax. */
   parallax?: boolean;
   /**
    * A slow, continuous orbit, so the room feels alive while nobody touches it.
@@ -37,16 +38,19 @@ interface CameraRigProps {
    * Renders every frame while on, so only for capable devices.
    */
   drift?: boolean;
+  /** Frames per second for the drift (0: every display frame). Weaker devices get fewer. */
+  driftFps?: number;
   /** Fixed framing; defaults to one chosen from the viewport aspect. */
   framing?: Framing;
 }
 
 /**
  * Drives the hero camera: picks a framing for the viewport, plays a short
- * dolly-in, adds pointer parallax and, optionally, a slow drift. Requests
- * frames only while moving, so it works with frameloop="demand".
+ * dolly-in, adds parallax (cursor, or device tilt on touch screens) and,
+ * optionally, a slow drift. Requests frames only while moving, so it works
+ * with frameloop="demand".
  */
-export function CameraRig({ intro = true, parallax = true, drift = false, framing: fixed }: CameraRigProps) {
+export function CameraRig({ intro = true, parallax = true, drift = false, driftFps = 0, framing: fixed }: CameraRigProps) {
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -60,6 +64,8 @@ export function CameraRig({ intro = true, parallax = true, drift = false, framin
   const goal = useRef(new THREE.Vector3());
   const started = useRef(false);
   const elapsed = useRef(0);
+  const nextFrame = useRef(0);
+  useEffect(() => () => window.clearTimeout(nextFrame.current), []);
 
   // Snap (or start the intro) whenever the framing changes.
   useEffect(() => {
@@ -79,6 +85,14 @@ export function CameraRig({ intro = true, parallax = true, drift = false, framin
 
   useEffect(() => {
     if (!parallax) return;
+    // Touch screens: tilting the phone looks around the room (a finger dragging to scroll shouldn't).
+    if (isTouchScreen()) {
+      return onDeviceTilt((x, y) => {
+        pointer.current.x = x;
+        pointer.current.y = y;
+        invalidate();
+      });
+    }
     const onMove = (event: PointerEvent) => {
       pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
       pointer.current.y = (event.clientY / window.innerHeight) * 2 - 1;
@@ -106,7 +120,12 @@ export function CameraRig({ intro = true, parallax = true, drift = false, framin
     const k = 1 - Math.exp(-2.2 * dt);
     camera.position.lerp(goal.current, k);
     camera.lookAt(lookAt.current);
-    if (drift || camera.position.distanceToSquared(goal.current) > 1e-7) invalidate();
+    if (drift && driftFps) {
+      window.clearTimeout(nextFrame.current);
+      nextFrame.current = window.setTimeout(() => invalidate(), 1000 / driftFps);
+    } else if (drift || camera.position.distanceToSquared(goal.current) > 1e-7) {
+      invalidate();
+    }
   });
 
   return null;
